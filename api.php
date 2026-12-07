@@ -3,11 +3,11 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const DB_HOST = '31.11.38.53';
-const DB_PORT = 3306;
-const DB_NAME = 'Sql936232_5';
-const DB_USER = 'Sql936232';
-const DB_PASS = 'g2cq6ha002';
+const DB_HOST = '';               //inserire il nome host o il numero IP del server MySQL
+const DB_PORT = 0;                //inserire la porta di servizio del servizio MySQL (normalmente 3306)   
+const DB_NAME = '';                //inserire il nome del database
+const DB_USER = '';                //inserire il nome utente dell'account di servizio database
+const DB_PASS = '';                //inserire la password dell'utente dell'account di servizio database
 
 function rispondi($dati, $codice = 200) {
     http_response_code($codice);
