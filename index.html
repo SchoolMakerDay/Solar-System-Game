@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solar System Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --notte:#1B1747; --notte-fondo:#110F33;
+  --sole:#FFC83D; --sole-ombra:#C98F00;
+  --card:#FFFDF8; --testo:#241F57; --testo-soft:#5B5693;
+  --campo:#FFFFFF; --bordo:#C9C3F0; --focus:#0E8FA0;
+  --errore:#C62F3E; --ok:#1C7C4B;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --card:#2B2670; --testo:#F4F1FF; --testo-soft:#C3BDF2;
+    --campo:#1B1747; --bordo:#6F68C4; --focus:#5EE1E6;
+    --errore:#FF9AA5; --ok:#7BE0A8;
+  }
+}
+:root[data-theme="dark"]{
+  --card:#2B2670; --testo:#F4F1FF; --testo-soft:#C3BDF2;
+  --campo:#1B1747; --bordo:#6F68C4; --focus:#5EE1E6;
+  --errore:#FF9AA5; --ok:#7BE0A8;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100vh;
+  font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  color:#fff; background-color:var(--notte-fondo);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),
+    radial-gradient(1px 1px at 78% 12%,#fff,transparent),
+    radial-gradient(2px 2px at 34% 82%,#fff9,transparent),
+    radial-gradient(1px 1px at 90% 70%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 58% 40%,#fff8,transparent),
+    radial-gradient(ellipse at 25% 45%,#2E2780 0%,transparent 60%);
+  background-size:260px 260px,340px 340px,300px 300px,220px 220px,400px 400px,100% 100%;
+}
+main{
+  min-height:100vh; display:grid; gap:20px; align-items:center; justify-items:center;
+  padding:24px 16px 32px; max-width:1100px; margin:0 auto;
+}
+@media (min-width:860px){
+  main{grid-template-columns:1.1fr 1fr; gap:40px; padding:32px}
+}
+
+/* Sistema solare */
+.scena{container-type:inline-size; position:relative; width:min(86vw,360px); aspect-ratio:1}
+@media (min-width:860px){.scena{width:min(100%,520px)}}
+.sole{
+  position:absolute; left:50%; top:50%; width:10cqw; height:10cqw; margin:-5cqw 0 0 -5cqw;
+  border-radius:50%; background:radial-gradient(circle at 35% 30%,#FFE98A,var(--sole) 60%,#FF9F1C);
+  box-shadow:0 0 4cqw 1cqw #FFC83D88;
+}
+.sole::before,.sole::after{content:""; position:absolute; top:40%; width:1.1cqw; height:1.5cqw; border-radius:50%; background:#5A3300}
+.sole::before{left:28%} .sole::after{right:28%}
+.sole i{position:absolute; left:50%; top:58%; width:3.4cqw; height:1.8cqw; margin-left:-1.7cqw; border-bottom:.55cqw solid #5A3300; border-radius:0 0 3.4cqw 3.4cqw}
+.orbita{
+  position:absolute; left:50%; top:50%; width:var(--d); height:var(--d);
+  margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);
+  border:1px dashed #ffffff33; border-radius:50%;
+  animation:gira var(--t) linear infinite; animation-delay:var(--r,0s);
+}
+.pianeta{
+  position:absolute; top:0; left:50%; width:var(--s); height:var(--s);
+  margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2); border-radius:50%; background:var(--c);
+}
+.saturno{box-shadow:0 0 0 .3cqw var(--notte),0 0 0 .6cqw #E8D08Aaa}
+.terra{background:radial-gradient(circle at 35% 35%,#6FD08C 0 25%,#3FA7F0 26%)}
+.giro{position:absolute; left:50%; top:50%; width:calc(var(--ro)*2); height:calc(var(--ro)*2); margin:calc(var(--ro)*-1) 0 0 calc(var(--ro)*-1); animation:gira var(--t) linear infinite; animation-delay:var(--r,0s)}
+.luna{position:absolute; top:0; left:50%; width:max(var(--ms),3px); height:max(var(--ms),3px); transform:translate(-50%,-50%); border-radius:50%; background:var(--c,#E6E6EE)}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orbita,.giro{animation:none}}
+.area{width:100%; display:grid; justify-items:center; gap:12px}
+.orbita,.giro{pointer-events:none}
+.sole,.pianeta,.luna{cursor:pointer; pointer-events:auto}
+.pianeta::before,.luna::after{content:""; position:absolute; inset:-6px; border-radius:50%}
+.scelto{outline:2px solid var(--sole); outline-offset:2px}
+.in-pausa .orbita,.in-pausa .giro{animation-play-state:paused}
+@media (hover:hover){.scena:hover .orbita,.scena:hover .giro{animation-play-state:paused}}
+.didascalia{margin:0; min-height:2.8rem; display:flex; align-items:center; justify-content:center; padding:6px 20px; border-radius:99px; background:#ffffff1f; color:#fff; font-size:1.2rem; font-weight:600; text-align:center}
+
+/* Scheda di accesso */
+.scheda{
+  width:100%; max-width:440px; background:var(--card); color:var(--testo);
+  border-radius:28px; padding:28px 24px 24px; box-shadow:0 8px 0 #00000040,0 20px 50px #0006;
+}
+.etichetta-app{display:inline-flex; align-items:center; gap:8px; margin:0 0 10px; padding:4px 14px; border-radius:99px; background:#ff6633; color:#3A2600; font-weight:600; font-size:.95rem}
+.logo-smd{display:block; height:22px; width:auto}
+h1{margin:0 0 22px; font-size:2.1rem; line-height:1.1; font-weight:700}
+.intro{margin:0 0 22px; font-size:1.05rem; line-height:1.45; color:var(--testo-soft)}
+.campo{margin-bottom:18px}
+.riga-nome{display:flex;gap:14px;align-items:center}
+.nome-col{flex:1;min-width:0}
+.nome-col input{width:100%;box-sizing:border-box}
+.astro{flex:none;width:104px;height:auto;animation:fluttua 4s ease-in-out infinite}
+@keyframes fluttua{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.astro{animation:none}}
+@media (max-width:340px){.astro{display:none}}
+label{display:block; margin-bottom:6px; font-size:1.1rem; font-weight:600}
+.aiuto{display:block; margin:-2px 0 6px; font-size:.92rem; color:var(--testo-soft)}
+.riga{display:flex; gap:8px}
+input{
+  flex:1; min-width:0; height:56px; padding:0 16px; font:inherit; font-size:1.15rem;
+  color:var(--testo); background:var(--campo); border:3px solid var(--bordo); border-radius:16px;
+}
+input::placeholder{color:var(--testo-soft); opacity:.7}
+input[aria-invalid="true"]{border-color:var(--errore)}
+:focus-visible{outline:4px solid var(--focus); outline-offset:2px}
+.mostra{
+  flex:none; height:56px; padding:0 14px; font:inherit; font-size:1rem; font-weight:600; cursor:pointer;
+  color:var(--testo); background:transparent; border:3px solid var(--bordo); border-radius:16px;
+}
+.mostra:hover{background:var(--campo)}
+.errore{margin:6px 2px 0; min-height:0; font-size:.98rem; font-weight:500; color:var(--errore)}
+.errore:empty{display:none}
+.entra{
+  width:100%; height:60px; margin-top:6px; font:inherit; font-size:1.3rem; font-weight:700; cursor:pointer;
+  color:#3A2600; background:var(--sole); border:0; border-radius:18px; box-shadow:0 5px 0 var(--sole-ombra);
+  transition:transform .08s,box-shadow .08s;
+}
+.entra:hover{filter:brightness(1.05)}
+.entra:active{transform:translateY(4px); box-shadow:0 1px 0 var(--sole-ombra)}
+.entra:disabled{cursor:wait; opacity:.8}
+.esito{margin:16px 0 0; padding:0; font-size:1.05rem; font-weight:500; text-align:center}
+.esito:empty{display:none}
+.esito.ok{padding:12px; border-radius:14px; background:#1C7C4B22; color:var(--ok)}
+.esito.ko{padding:12px; border-radius:14px; background:#C62F3E22; color:var(--errore)}
+.nota{margin:18px 0 0; font-size:.95rem; text-align:center; color:var(--testo-soft)}
+
+/* Quiz */
+.quiz-attivo .area,.quiz-attivo .scheda{display:none}
+.quiz-attivo main{grid-template-columns:1fr}
+#quiz{width:100%;max-width:600px;background:var(--card);color:var(--testo);border-radius:28px;padding:18px 18px 24px;box-shadow:0 8px 0 #00000040,0 20px 50px #0006}
+.prog{margin:0 0 10px;font-weight:600;color:var(--testo-soft)}
+.fig svg{display:block;width:100%;height:auto;border-radius:18px}
+#quiz h2{margin:16px 0 12px;font-size:1.45rem;line-height:1.25;outline:none}
+.sugg{font:inherit;font-size:1rem;font-weight:600;cursor:pointer;color:var(--testo);background:transparent;border:3px solid var(--bordo);border-radius:14px;padding:8px 14px;margin-bottom:10px}
+.hint{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#FFC83D44;font-size:1.05rem;line-height:1.4}
+.opz{display:grid;gap:10px}
+.o{font:inherit;font-size:1.1rem;font-weight:500;min-height:56px;text-align:left;padding:10px 16px;cursor:pointer;color:var(--testo);background:var(--campo);border:3px solid var(--bordo);border-radius:16px}
+.o:hover:not(:disabled){border-color:var(--focus)}
+.o:disabled{cursor:default}
+.o.giusta{border-color:var(--ok);background:#1C7C4B22}
+.o.giusta::before{content:"\2713  ";font-weight:700}
+.o.sbagliata{border-color:var(--errore);background:#C62F3E22}
+.o.sbagliata::before{content:"\2717  ";font-weight:700}
+.fb{margin:14px 0 0;font-size:1.1rem;font-weight:600;min-height:1.4em}
+.punti{margin:0;font-size:3rem;font-weight:700;text-align:center}
+.fb2{margin:6px 0 16px;font-size:1.15rem;text-align:center}
+
+.class{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:1.05rem}
+.class caption{font-weight:700;font-size:1.2rem;margin-bottom:8px;text-align:left}
+.class th,.class td{padding:8px 6px;text-align:left;border-bottom:2px solid var(--bordo);overflow-wrap:anywhere}
+.class tr.io{background:#FFC83D44;font-weight:700}
+#clas,#clas-home{max-height:60vh;overflow:auto}
+.spieg{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#0E8FA022;border-left:6px solid var(--focus);font-size:1.05rem;line-height:1.45}
+.titolo{margin:0 0 8px;font-size:1.3rem;font-weight:700;text-align:center}
+.titolo:empty{display:none}
+.tit{display:block;font-weight:400;font-size:.85rem;color:var(--testo-soft)}
+.azioni{display:grid;gap:10px}
+.sec{font:inherit;font-size:1.1rem;font-weight:600;min-height:52px;cursor:pointer;color:var(--testo);background:transparent;border:3px solid var(--bordo);border-radius:16px;padding:8px 14px}
+.sec:hover{border-color:var(--focus)}
+#bclas-home{width:100%;margin-top:14px}
+#clas-home{margin-top:14px}
+#clas-home:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="area">
+  <div class="scena" role="group" aria-label="Il Sistema Solare: tocca un pianeta o un satellite per vedere il suo nome">
+    <div class="sole"><i></i></div>
+    <div class="orbita" style="--d:12.4%;--t:8s;--r:-1s"><div class="pianeta" style="--s:1.5cqw;--c:#B8B0A8"></div></div>
+    <div class="orbita" style="--d:16.8%;--t:13s;--r:-6s"><div class="pianeta" style="--s:2.2cqw;--c:#EBC27A"></div></div>
+    <div class="orbita" style="--d:24.6%;--t:18s;--r:-3s"><div class="pianeta terra" style="--s:2.4cqw"><div class="giro" style="--ro:2.1cqw;--t:2.4s"><div class="luna" style="--ms:.8cqw"></div></div></div></div>
+    <div class="orbita" style="--d:32.2%;--t:24s;--r:-14s"><div class="pianeta" style="--s:2cqw;--c:#E5604A"><div class="giro" style="--ro:1.9cqw;--t:1.6s"><div class="luna" style="--ms:.4cqw;--c:#9C8F85"></div></div><div class="giro" style="--ro:2.4cqw;--t:3s;--r:-1s"><div class="luna" style="--ms:.35cqw;--c:#8C8279"></div></div></div></div>
+    <div class="orbita" style="--d:45.2%;--t:34s;--r:-9s"><div class="pianeta" style="--s:4.6cqw;--c:#D9A066"><div class="giro" style="--ro:3cqw;--t:2s"><div class="luna" style="--ms:.55cqw;--c:#F3D36B"></div></div><div class="giro" style="--ro:3.5cqw;--t:3.4s;--r:-1s"><div class="luna" style="--ms:.5cqw;--c:#EDE6D6"></div></div><div class="giro" style="--ro:4cqw;--t:5.5s;--r:-2s"><div class="luna" style="--ms:.65cqw;--c:#B6A99A"></div></div><div class="giro" style="--ro:4.5cqw;--t:9s;--r:-4s"><div class="luna" style="--ms:.6cqw;--c:#8C8279"></div></div></div></div>
+    <div class="orbita" style="--d:64%;--t:44s;--r:-30s"><div class="pianeta saturno" style="--s:3.8cqw;--c:#E8D08A"><div class="giro" style="--ro:2.9cqw;--t:2.2s"><div class="luna" style="--ms:.45cqw;--c:#FFFFFF"></div></div><div class="giro" style="--ro:3.5cqw;--t:4.5s;--r:-2s"><div class="luna" style="--ms:.65cqw;--c:#E9B25E"></div></div></div></div>
+    <div class="orbita" style="--d:78.8%;--t:56s;--r:-20s"><div class="pianeta" style="--s:2.8cqw;--c:#7FDBDA"><div class="giro" style="--ro:2.2cqw;--t:3s"><div class="luna" style="--ms:.5cqw;--c:#D5D5DD"></div></div><div class="giro" style="--ro:2.6cqw;--t:4.5s;--r:-2s"><div class="luna" style="--ms:.5cqw;--c:#B9B3AE"></div></div></div></div>
+    <div class="orbita" style="--d:91.2%;--t:70s;--r:-45s"><div class="pianeta" style="--s:2.8cqw;--c:#4D6BEA"><div class="giro" style="--ro:2.3cqw;--t:3.5s"><div class="luna" style="--ms:.5cqw;--c:#E8D4D8"></div></div></div></div>
+  </div>
+  <p class="didascalia" id="nome" role="status" aria-live="polite">Tocca un pianeta o una luna</p>
+  </div>
+
+  <section class="scheda" aria-labelledby="titolo">
+    <p class="etichetta-app"><img class="logo-smd" src="https://www.schoolmakerday.it/demo-cd/solar-system-game/logoSMDsintetico.png" alt="">School Maker Day</p>
+    <h1 id="titolo">Solar System Game</h1>
+
+    <form id="accesso" novalidate>
+      <div class="campo riga-nome">
+      <div class="nome-col">
+        <label for="utente">Astronauta</label>
+        <input id="utente" name="utente" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="per esempio Luca" aria-describedby="err-utente">
+        <p class="errore" id="err-utente"></p>
+      </div>
+      <svg class="astro" viewBox="0 0 120 150" role="img" aria-label="Una bambina vestita da astronauta, con tuta e casco, che fluttua nel cielo">
+        <defs><linearGradient id="cieloA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A6B"/><stop offset="1" stop-color="#5B7BE0"/></linearGradient>
+        <linearGradient id="visA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D4BB0"/><stop offset="1" stop-color="#0F1B4D"/></linearGradient></defs>
+        <rect width="120" height="150" rx="18" fill="url(#cieloA)"/>
+        <g fill="#fff"><circle cx="14" cy="16" r="1.4"/><circle cx="40" cy="10" r="1"/><circle cx="106" cy="46" r="1.3"/><circle cx="12" cy="92" r="1.2"/><circle cx="108" cy="122" r="1"/><circle cx="26" cy="138" r="1.3"/><circle cx="76" cy="12" r="1"/></g>
+        <circle cx="98" cy="22" r="8" fill="#E8D08A"/><ellipse cx="98" cy="22" rx="13" ry="3.2" fill="none" stroke="#F4E3A8" stroke-width="2" transform="rotate(-20 98 22)"/>
+        <ellipse cx="20" cy="124" rx="16" ry="5" fill="#fff" opacity=".25"/><ellipse cx="32" cy="119" rx="12" ry="5" fill="#fff" opacity=".25"/>
+        <g transform="rotate(-14 60 80)" stroke-linecap="round">
+          <rect x="34" y="68" width="52" height="36" rx="10" fill="#C3CCDD"/>
+          <path d="M50 100L42 126M70 100L80 124" stroke="#B8C2D6" stroke-width="16" fill="none"/>
+          <path d="M50 100L42 126M70 100L80 124" stroke="#F4F6FA" stroke-width="12" fill="none"/>
+          <ellipse cx="41" cy="130" rx="9" ry="6" fill="#E8643C"/><ellipse cx="82" cy="128" rx="9" ry="6" fill="#E8643C"/>
+          <path d="M42 78L24 62M78 78L96 58" stroke="#B8C2D6" stroke-width="15" fill="none"/>
+          <path d="M42 78L24 62M78 78L96 58" stroke="#F4F6FA" stroke-width="11" fill="none"/>
+          <rect x="40" y="68" width="40" height="38" rx="12" fill="#F4F6FA" stroke="#B8C2D6" stroke-width="2"/>
+          <rect x="50" y="80" width="20" height="12" rx="3" fill="#C03A86"/><circle cx="55" cy="86" r="2" fill="#FF5A5A"/><circle cx="60" cy="86" r="2" fill="#5AD27A"/><circle cx="65" cy="86" r="2" fill="#FFC83D"/>
+          <circle cx="22" cy="60" r="7" fill="#E8643C"/><circle cx="98" cy="56" r="7" fill="#E8643C"/>
+          <ellipse cx="60" cy="68" rx="15" ry="5" fill="#C3CCDD"/>
+          <circle cx="60" cy="46" r="27" fill="#F4F6FA" stroke="#B8C2D6" stroke-width="2"/>
+          <ellipse cx="60" cy="48" rx="20" ry="17" fill="url(#visA)"/>
+          <circle cx="60" cy="50" r="12" fill="#F2B98F"/>
+          <path d="M48 48Q48 37 60 37Q72 37 72 48Q66 42 60 43Q54 42 48 48Z" fill="#5A3A22"/><path d="M48 47Q46 56 50 61Q53 57 52 49ZM72 47Q74 56 70 61Q67 57 68 49Z" fill="#5A3A22"/><path d="M46 36L52 39L46 42ZM58 36L52 39L58 42Z" fill="#FF4F9A"/><circle cx="52" cy="39" r="1.7" fill="#D6347F"/>
+          <circle cx="55.5" cy="51" r="1.7" fill="#3A2A20"/><circle cx="64.5" cy="51" r="1.7" fill="#3A2A20"/><path d="M53.8 50L52.4 48.6M66.2 50L67.6 48.6" stroke="#3A2A20" stroke-width="1"/>
+          <circle cx="52" cy="55" r="2" fill="#F28F8F" opacity=".6"/><circle cx="68" cy="55" r="2" fill="#F28F8F" opacity=".6"/>
+          <path d="M55.5 56Q60 60 64.5 56" fill="none" stroke="#B5523A" stroke-width="1.6"/>
+          <path d="M46 40Q50 34 57 33" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+        </g>
+      </svg>
+      </div>
+
+      <button type="submit" class="entra" id="entra">Gioca!</button>
+      <p class="esito" id="esito" role="status" aria-live="polite"></p>
+    </form>
+
+    <button type="button" class="sec" id="bclas-home" aria-expanded="false">🏆 Classifica</button>
+    <div id="clas-home" hidden></div>
+  </section>
+  <section id="quiz" hidden aria-label="Quiz sul Sistema Solare"><div id="corpo"></div></section>
+</main>
+
+<script>
+(function(){
+  var form=document.getElementById('accesso'),
+      utente=document.getElementById('utente'),
+      entra=document.getElementById('entra'),
+      esito=document.getElementById('esito'),
+      errU=document.getElementById('err-utente');
+
+  // Da collegare al server della webapp: deve restituire una Promise
+  // che si risolve con {ok:true} se il nome è valido, {ok:false} altrimenti.
+  function handleLogin(nome){
+    return new Promise(function(resolve){ setTimeout(function(){ resolve({ok:true}); },600); });
+  }
+
+  function segna(campo,msgEl,testo){
+    msgEl.textContent=testo;
+    if(testo){campo.setAttribute('aria-invalid','true');}else{campo.removeAttribute('aria-invalid');}
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    esito.textContent=''; esito.className='esito';
+    var nome=utente.value.trim();
+    segna(utente,errU,nome?'':'Scrivi il tuo nome per entrare.');
+    if(!nome){utente.focus();return;}
+
+    entra.disabled=true; entra.textContent='Un attimo…';
+    handleLogin(nome).then(function(r){
+      if(r&&r.ok){
+        esito.className='esito ok';
+        esito.textContent='Ciao, '+nome+'!'; window.avviaQuiz(nome);
+      }else{
+        esito.className='esito ko';
+        esito.textContent='Non trovo questo nome. Controlla come l’hai scritto e riprova.';
+        entra.disabled=false; entra.textContent='Gioca!';
+      }
+    }).catch(function(){
+      esito.className='esito ko';
+      esito.textContent='Non riesco a collegarmi. Controlla la connessione e riprova.';
+      entra.disabled=false; entra.textContent='Gioca!';
+    });
+  });
+
+  utente.addEventListener('input',function(){segna(utente,errU,'');});
+
+  // Nomi di pianeti e satelliti al tocco
+  var scena=document.querySelector('.scena'),
+      nomeEl=document.getElementById('nome'),
+      PREDEFINITO='Tocca un pianeta o una luna',
+      scelto=null,
+      corpi='.sole,.pianeta,.luna';
+  var nomi=[['Mercurio'],['Venere'],['Terra','Luna'],['Marte','Phobos','Deimos'],
+    ['Giove','Io','Europa','Ganimede','Callisto'],['Saturno','Encelado','Titano'],
+    ['Urano','Titania','Oberon'],['Nettuno','Tritone']];
+  function prepara(el,nome,desc){
+    el.setAttribute('role','button');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label',nome+' \u2013 '+desc);
+  }
+  prepara(scena.querySelector('.sole'),'Il Sole','la nostra stella');
+  scena.querySelectorAll('.orbita').forEach(function(o,i){
+    var n=nomi[i], p=o.querySelector('.pianeta');
+    prepara(p,n[0],'pianeta');
+    p.querySelectorAll('.luna').forEach(function(l,k){
+      prepara(l,n[k+1],'satellite '+(i===2?'della Terra':'di '+n[0]));
+    });
+  });
+  function testo(el){return el.getAttribute('aria-label');}
+  function mostra(t){nomeEl.textContent=t;}
+  function seleziona(el){
+    if(scelto){scelto.classList.remove('scelto');}
+    scelto=el; el.classList.add('scelto');
+    scena.classList.add('in-pausa'); mostra(testo(el));
+  }
+  function libera(){
+    if(scelto){scelto.classList.remove('scelto');}
+    scelto=null; scena.classList.remove('in-pausa'); mostra(PREDEFINITO);
+  }
+  // Trova il corpo celeste più vicino al puntatore (utile per i satelliti piccoli e vicini)
+  function vicino(e){
+    var tol=e.pointerType==='mouse'?8:14, best=null, bestD=1e9;
+    scena.querySelectorAll(corpi).forEach(function(el){
+      var r=el.getBoundingClientRect(),
+          d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))-r.width/2;
+      if(d<=tol&&d<bestD){best=el;bestD=d;}
+    });
+    return best;
+  }
+  scena.addEventListener('click',function(e){
+    var c=vicino(e);
+    if(!c||c===scelto){libera();}else{seleziona(c);}
+  });
+  scena.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){libera();return;}
+    if(e.key==='Enter'||e.key===' '){
+      var c=e.target.closest(corpi);
+      if(c){e.preventDefault(); if(c===scelto){libera();}else{seleziona(c);}}
+    }
+  });
+  scena.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='mouse'){return;}
+    var c=vicino(e);
+    scena.style.cursor=c?'pointer':'default';
+    mostra(c?testo(c):(scelto?testo(scelto):PREDEFINITO));
+  });
+  scena.addEventListener('pointerleave',function(e){
+    if(e.pointerType==='mouse'){mostra(scelto?testo(scelto):PREDEFINITO);}
+  });
+})();
+</script>
+<script>(function(){
+var sel,idx,pt,nome,el=function(i){return document.getElementById(i);};
+function api(q,o){return fetch('api.php'+q,o).then(function(r){if(!r.ok){throw new Error('HTTP '+r.status);}return r.json();});}
+function errore(){
+  el('corpo').innerHTML='<p class="fb2">Non riesco a caricare le domande. Controlla la connessione e riprova.</p><button type="button" class="entra" id="ancora">Riprova</button>';
+  el('ancora').onclick=nuova;
+}
+function nuova(){
+  el('corpo').innerHTML='<p class="fb2">Carico le domande…</p>';
+  api('?azione=domande').then(function(d){if(!d.length){throw new Error('vuoto');}sel=d;idx=0;pt=0;mostra();}).catch(errore);
+}
+function mostra(){
+  var d=sel[idx];
+  el('corpo').innerHTML='<p class="prog">Domanda '+(idx+1)+' di 5 &middot; Punti: '+pt+'</p><div class="fig">'+d.svg+'</div><h2 id="dom" tabindex="-1">'+d.testo+'</h2><button type="button" class="sugg" id="sugg" aria-expanded="false">💡 Suggerimento</button><p class="hint" id="hint" hidden>'+d.suggerimento+'</p><div class="opz" id="opz"></div><p class="fb" id="fb" role="status" aria-live="polite"></p><p class="spieg" id="spieg" role="status" aria-live="polite" hidden></p><button type="button" class="entra" id="avanti" hidden></button>';
+  el('sugg').onclick=function(){var h=el('hint');h.hidden=!h.hidden;this.setAttribute('aria-expanded',String(!h.hidden));};
+  d.risposte.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='o';b.textContent=o.testo;b.onclick=function(){rispondi(b,o.corretta===1,d);};el('opz').appendChild(b);});
+  el('dom').focus();
+}
+function rispondi(b,ok,d){
+  var giusta=d.risposte.filter(function(o){return o.corretta===1;})[0].testo,tt=el('opz').children;
+  for(var i=0;i<tt.length;i++){tt[i].disabled=true;if(tt[i].textContent===giusta){tt[i].classList.add('giusta');}}
+  if(ok){pt++;}else{b.classList.add('sbagliata');}
+  el('fb').textContent=ok?'Esatto, bravo! ⭐':'Quasi! La risposta giusta è: '+giusta+'.';
+  var sp=el('spieg');sp.textContent='🔭 '+d.spiegazione;sp.hidden=false;
+  var a=el('avanti');a.hidden=false;a.textContent=idx<4?'Avanti ➜':'Vedi il risultato';
+  a.onclick=function(){idx++;if(idx<5){mostra();}else{fine();}};a.focus();
+}
+function tabella(r){
+  var t=document.createElement('table');
+  t.className='class';
+  t.createCaption().textContent='🏆 Classifica degli astronauti';
+  var hd=t.createTHead().insertRow();
+  ['#','Astronauta','Record','Partite'].forEach(function(x){var th=document.createElement('th');th.textContent=x;hd.appendChild(th);});
+  var tb=t.createTBody();
+  r.forEach(function(x,i){
+    var tr=tb.insertRow();
+    [i+1,x.g,x.p+' / 5',x.n].forEach(function(v,k){var td=tr.insertCell();td.textContent=v;if(k===1&&x.titolo){var sm=document.createElement('small');sm.className='tit';sm.textContent=x.titolo;td.appendChild(sm);}});
+    if(nome&&x.g.toLowerCase()===nome.slice(0,30).toLowerCase()){tr.className='io';}
+  });
+  return t;
+}
+function fine(){
+  var m=pt==5?'Sei un vero esperto di spazio! 🚀':pt>=3?'Ottimo lavoro! Con un po’ di allenamento arrivi a 5.':'Continua a esplorare: riprova con nuove domande!';
+  el('corpo').innerHTML='<h2 id="dom" tabindex="-1">Missione compiuta, <span id="nn"></span>!</h2><p class="punti">'+pt+' / 5</p><p class="titolo" id="titolo"></p><p class="fb2">'+m+'</p><div id="clas" hidden></div><div class="azioni"><button type="button" class="sec" id="bclas" aria-expanded="false">🏆 Classifica</button><button type="button" class="entra" id="ancora">Gioca ancora</button><button type="button" class="sec" id="casa">🏠 Torna all’inizio</button></div>';
+  el('nn').textContent=nome;
+  el('ancora').onclick=nuova;el('casa').onclick=home;
+  el('bclas').onclick=function(){var c=el('clas');c.hidden=!c.hidden;this.setAttribute('aria-expanded',String(!c.hidden));this.textContent=c.hidden?'🏆 Classifica':'🏆 Nascondi classifica';};
+  el('dom').focus();
+  api('?azione=salva',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({giocatore:nome.slice(0,30),punti:pt})})
+    .then(function(r){if(r.titolo){el('titolo').textContent='🎖️ '+r.titolo;}return api('?azione=classifica');})
+    .then(function(r){el('clas').appendChild(tabella(r));})
+    .catch(function(){el('clas').textContent='Non riesco a caricare la classifica.';});
+}
+function home(){
+  document.body.classList.remove('quiz-attivo');el('quiz').hidden=true;el('corpo').innerHTML='';nome='';
+  var ch=el('clas-home'),bh=el('bclas-home');ch.hidden=true;ch.textContent='';bh.setAttribute('aria-expanded','false');bh.textContent='🏆 Classifica';
+  var b=el('entra'),u=el('utente'),x=el('esito');
+  b.disabled=false;b.textContent='Gioca!';x.textContent='';x.className='esito';u.value='';
+  window.scrollTo(0,0);u.focus();
+}
+el('bclas-home').onclick=function(){
+  var ch=el('clas-home'),bh=this;
+  if(!ch.hidden){ch.hidden=true;bh.setAttribute('aria-expanded','false');bh.textContent='🏆 Classifica';return;}
+  ch.hidden=false;bh.setAttribute('aria-expanded','true');bh.textContent='🏆 Nascondi classifica';ch.textContent='Carico la classifica…';
+  api('?azione=classifica').then(function(r){ch.textContent='';ch.appendChild(tabella(r));}).catch(function(){ch.textContent='Non riesco a caricare la classifica.';});
+};
+window.avviaQuiz=function(n){nome=n;document.body.classList.add('quiz-attivo');el('quiz').hidden=false;nuova();};
+})();</script>
+</body>
+</html>
