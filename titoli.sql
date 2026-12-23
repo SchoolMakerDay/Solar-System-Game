@@ -2,10 +2,6 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: 31.11.38.53:3306
--- Creato il: Dic 07, 2026 alle 10:18
--- Versione del server: 8.0.46-37
--- Versione PHP: 8.2.36
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;

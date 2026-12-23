@@ -2,10 +2,6 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: 31.11.38.53:3306
--- Creato il: Dic 07, 2026 alle 10:18
--- Versione del server: 8.0.46-37
--- Versione PHP: 8.2.36
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -89,8 +85,8 @@ INSERT INTO `risposte` (`id`, `domanda_id`, `testo`, `corretta`) VALUES
 (48, 12, 'Terra', 0),
 (49, 13, 'Ganimede', 1),
 (50, 13, 'La Luna', 0),
-(51, 13, 'Io', 0),
-(52, 13, 'Encelado', 0),
+(51, 13, 'Titania', 0),
+(52, 13, 'Tritone', 0),
 (53, 14, 'Saturno', 1),
 (54, 14, 'Giove', 0),
 (55, 14, 'Urano', 0),
@@ -131,7 +127,7 @@ INSERT INTO `risposte` (`id`, `domanda_id`, `testo`, `corretta`) VALUES
 (90, 23, 'Un giorno', 0),
 (91, 23, 'Un mese', 0),
 (92, 23, 'Dieci anni', 0),
-(93, 24, 'Ne vediamo più o meno la parte illuminata dal Sole', 1),
+(93, 24, 'Vediamo una parte diversa della sua metà illuminata dal Sole', 1),
 (94, 24, 'Si scioglie e poi ricresce', 0),
 (95, 24, 'Le nuvole la nascondono', 0),
 (96, 24, 'Il Sole la spegne ogni sera', 0),

@@ -2,6 +2,7 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
+
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -37,6 +38,7 @@ INSERT INTO `classifica` (`id`, `giocatore`, `punti`, `data`) VALUES
 (1, 'Neil', 5, '2026-12-06 11:57:11'),
 (2, 'Samantha', 4, '2026-12-06 12:00:37'),
 (3, 'Jurij', 3, '2026-12-06 12:12:03'),
+(8, 'Luca', 5, '2026-12-14 16:19:10');
 
 --
 -- Indici per le tabelle scaricate
@@ -57,7 +59,7 @@ ALTER TABLE `classifica`
 -- AUTO_INCREMENT per la tabella `classifica`
 --
 ALTER TABLE `classifica`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
